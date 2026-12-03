@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP8266 桌面小钟 · 固件发布站</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b31;
+    --panel2: #1a2440;
+    --line: #2a3a5e;
+    --text: #e7edfb;
+    --muted: #9aabc9;
+    --accent: #4fa3ff;
+    --accent2: #7b6cff;
+    --ok: #35c98b;
+    --warn: #ffb84d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { text-align: center; margin-bottom: 44px; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: 1px;
+    color: var(--accent); border: 1px solid var(--line);
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 18px;
+  }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: .5px; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin-top: 12px; font-size: 15px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 26px; margin-bottom: 20px;
+  }
+  .card h2 { font-size: 18px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .card h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--accent); }
+  .ver-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .ver { font-size: 26px; font-weight: 600; color: var(--ok); }
+  .tag { font-size: 12px; color: var(--muted); background: var(--panel2); border: 1px solid var(--line); padding: 3px 10px; border-radius: 6px; }
+  .note { color: var(--muted); font-size: 14px; }
+  .btn {
+    display: inline-block; text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 11px 20px; border-radius: 9px; margin: 6px 8px 6px 0;
+    background: var(--accent); color: #071228; transition: filter .2s, transform .2s;
+  }
+  .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .feat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  .feat b { color: var(--accent); display: block; margin-bottom: 3px; font-size: 14px; }
+  .feat span { color: var(--muted); font-size: 13px; }
+  code {
+    font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px;
+    background: var(--panel2); border: 1px solid var(--line);
+    padding: 2px 7px; border-radius: 5px; color: var(--warn);
+    word-break: break-all; display: inline-block;
+  }
+  .steps { list-style: none; counter-reset: s; }
+  .steps li { position: relative; padding-left: 38px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+  .steps li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 1px; width: 26px; height: 26px;
+    background: var(--panel2); border: 1px solid var(--accent);
+    color: var(--accent); border-radius: 50%; text-align: center; line-height: 24px; font-size: 13px;
+  }
+  .steps b { color: var(--text); }
+  .warnbox { border-color: #6a4a1e; background: #241d12; }
+  .warnbox h2::before { background: var(--warn); }
+  .warnbox p { font-size: 13px; color: #e8cfa0; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
+  @media (max-width: 600px) { h1 { font-size: 23px; } .ver { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">FIRMWARE RELEASE · OTA</div>
+    <h1>ESP8266 <span>桌面小钟</span></h1>
+    <p class="sub">NTP 对时 · 天气动画 · 农历生日 · 温湿度电量 · 米家接入 · 远程升级</p>
+  </header>
+
+  <section class="card">
+    <h2>当前固件</h2>
+    <div class="ver-row">
+      <span class="ver" id="ver">v1.5.6</span>
+      <span class="tag">D1 mini / 4MB OTA</span>
+      <span class="tag">4针 I2C OLED</span>
+    </div>
+    <p class="note" id="note">4针 I2C 版固件；生日触发主题保持在线（v1.5.6）</p>
+    <div style="margin-top:18px">
+      <a class="btn" href="firmware/ESP8266_DeskClock.d1_mini.bin" download>下载固件 .bin</a>
+      <a class="btn ghost" href="version.json" target="_blank">查看版本清单</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>功能一览</h2>
+    <div class="grid">
+      <div class="feat"><b>桌面时钟</b><span>NTP 对时、12/24 小时制、中文星期、信号格</span></div>
+      <div class="feat"><b>天气动画</b><span>双数据源、晴云雨雪雷雾风动态图标</span></div>
+      <div class="feat"><b>动态表情</b><span>8 种心情、眨眼呼吸、网页自定义画板</span></div>
+      <div class="feat"><b>生日提醒</b><span>最多 30 位、农历/阳历自动换算、蜂鸣器</span></div>
+      <div class="feat"><b>温湿度 & 电量</b><span>DHT11/22 + A0 分压采样电池</span></div>
+      <div class="feat"><b>米家 / 小爱</b><span>巴法云接入、语音开关机、生日音乐</span></div>
+      <div class="feat"><b>网页设置</b><span>配网、参数可视化、远程截屏、烧屏防护</span></div>
+      <div class="feat"><b>OTA 升级</b><span>远程检查更新 + 一键下载，屏幕显示进度</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>设备端在线升级设置</h2>
+    <ol class="steps">
+      <li>浏览器打开 <code>http://&lt;设备IP&gt;/update</code> 进入升级控制台</li>
+      <li>在「版本清单 URL」里填入下面这个地址并保存</li>
+      <li>点「检查更新」，发现新版本后点「立即升级」</li>
+      <li>屏幕实时显示下载百分比，完成后自动重启</li>
+    </ol>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted)">版本清单直链：</p>
+    <code id="manifest-url">https://YOUR_USERNAME.github.io/deskclock/version.json</code>
+  </section>
+
+  <section class="card warnbox">
+    <h2>发布者必读</h2>
+    <p>这是模板页面。把仓库里的 <code>version.json</code> 和本页 <code id="inline-url">YOUR_USERNAME</code> 中的 <b>YOUR_USERNAME</b> 换成你的 GitHub 用户名，再推送到 <code>deskclock</code> 仓库并开启 Pages，即可生效。每次发新版本：替换固件 → 更新 version.json 的 version/md5/size → 推送。</p>
+  </section>
+
+  <footer>ESP8266 DeskClock · 开源硬件项目 · GitHub Pages 静态发布</footer>
+</div>
+<script>
+  var u = "YOUR_USERNAME";
+  if (u !== "YOUR_USERNAME" && u.indexOf(".") > -1) {
+    var base = "https://" + u + ".github.io/deskclock/";
+    document.getElementById("manifest-url").textContent = base + "version.json";
+    var link = document.querySelector('a[href="firmware/ESP8266_DeskClock.d1_mini.bin"]');
+    if (link) link.href = base + "firmware/ESP8266_DeskClock.d1_mini.bin";
+  }
+</script>
+</body>
+</html>
